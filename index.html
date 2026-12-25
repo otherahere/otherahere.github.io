@@ -4162,7 +4162,8 @@ let uye=null; /* id, email, rt: uzun süreli anahtar, it: bir saatlik anahtar, s
 const uyeSakla=()=>{try{if(uye)localStorage.setItem(UYE_LS,JSON.stringify({id:uye.id,email:uye.email,rt:uye.rt}));else localStorage.removeItem(UYE_LS)}catch{}};
 const uyeUc=(asil,yol)=>(UYELIK.deneme||"https://"+asil+".googleapis.com")+yol;
 async function istek(u,o){
-  let r;try{r=await fetch(u,{...o,signal:AbortSignal.timeout(20000)})}catch{throw Object.assign(new Error("AG"),{kod:"AG"})}
+  /* Sayfa kapanırken başlayan kayıt yarıda kesilmez (keepalive en çok 64 KB taşır) */
+  let r;try{r=await fetch(u,{...o,keepalive:document.hidden&&String(o?.body||"").length<30000,signal:AbortSignal.timeout(20000)})}catch{throw Object.assign(new Error("AG"),{kod:"AG"})}
   const j=await r.json().catch(()=>({}));if(!r.ok){const k=String(j.error?.message||j.error||r.status).split(" ")[0];throw Object.assign(new Error(k),{kod:k,durum:r.status})}return j}
 const kimlikIste=(is,g)=>istek(uyeUc("identitytoolkit",`/v1/accounts:${is}?key=${UYELIK.apiKey}`),{method:"POST",headers:{"content-type":"application/json","x-firebase-locale":{pt:"pt-BR",zh:"zh-CN"}[DIL]||DIL},body:JSON.stringify(g)});
 const uyeOl=j=>{uye={id:j.localId,email:j.email,rt:j.refreshToken,it:j.idToken,son:Date.now()+j.expiresIn*1000};uyeSakla()};
@@ -4817,7 +4818,9 @@ const yuzum=b=>figure(b,"78 72 144 144");
 const TELEFON='<svg viewBox="0 0 280 300"><g transform="translate(76 26) rotate(6 70 130)"><path d="M-70 -30h280v330h-280z" fill="#b9adff" opacity="0"/><rect width="138" height="262" rx="20" fill="#0a0716"/><rect x="8" y="10" width="122" height="242" rx="13" fill="#d9d2ff"/><rect x="8" y="10" width="122" height="242" rx="13" fill="#3a2f78"/><rect x="46" y="17" width="46" height="8" rx="4" fill="#0a0716"/><text x="69" y="74" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="34" fill="#ffe2a6">21.07</text><circle cx="69" cy="130" r="32" fill="#0a0716"/><path d="M48 128Q58 116 68 128Q58 136 48 128Z M90 128Q80 116 70 128Q80 136 90 128Z" fill="#ffd27a"/><circle cx="38" cy="216" r="15" fill="#d8485a"/><circle cx="100" cy="216" r="15" fill="#54a07a"/></g></svg>';
 let oyunNo=0,oyn=null,sureNot="",sayac=0,buluttan=null;
 const oyunKaydi=sid=>{const g=acc.oyun[sid];return g&&g.log&&g.v===OYUNLAR[sid]?.v?g:null};
-const yakinda=()=>{acc.up=Date.now();keep();clearTimeout(buluttan);buluttan=setTimeout(()=>{dirty.add("profile");send()},1500)};
+/* Oyunda her seçim hemen cihaza, hesaba ise en çok 90 saniyede bir yazılır: ücretsiz planda günde 20.000 yazma var. Oyun bitince, oyundan ya da sayfadan çıkınca bekletilmez. */
+const HESABA=90000,yakinda=hemen=>{acc.up=Date.now();keep();dirty.add("profile");if(hemen)return simdi();buluttan??=setTimeout(simdi,HESABA)};
+const simdi=()=>{clearTimeout(buluttan);buluttan=null;if(dirty.size)send()};
 const ben=()=>activeChar()||{...randomBase,name:acc.nick||ç("Sen"),secret:""};
 const randomBase=bak({frame:1,skin:1,hair:16,hairC:0,top:12,topC:0,iris:0,brow:6});
 
@@ -4901,10 +4904,10 @@ async function oynat(sid){
   if(kayit.yeni){await new Promise(res=>rolKarti(sid,kayit.role,res));if(no!==oyunNo)return;delete kayit.yeni;yakinda()}
   let son;try{son=await OYUNLAR[sid].f(G)}catch(e){console.error(e);if(no===oyunNo){acc.oyun[sid]={v:OYUNLAR[sid].v,log:null,up:Date.now()};yakinda();go("senaryo")}return}
   if(no!==oyunNo)return;
-  acc.oyun[sid]={v:OYUNLAR[sid].v,log:null,up:Date.now()};(acc.son[sid]??={})[son.id]=asil(son.ad);yakinda();bitir(sid,son);
+  acc.oyun[sid]={v:OYUNLAR[sid].v,log:null,up:Date.now()};(acc.son[sid]??={})[son.id]=asil(son.ad);yakinda(1);bitir(sid,son);
 }
 /* Oyun ekranından çıkınca bekleyen sayfa bırakılır; kayıt yerinde kalır. */
-const oyunuBirak=()=>{oyunNo++;cancelAnimationFrame(sayac);$("osahne").style.setProperty("--k",0);if($("defter").open)$("defter").close()};
+const oyunuBirak=()=>{oyunNo++;simdi();cancelAnimationFrame(sayac);$("osahne").style.setProperty("--k",0);if($("defter").open)$("defter").close()};
 function temel(p){
   cancelAnimationFrame(sayac);const h=oyn.hud(),S=$("osahne");S.style.setProperty("--k",0);S.className=(p.galeri?"gl ":p.harita?"hr ":p.plan?"hr pl ":"")+(p.gece?"gece ":"")+(p.kriz?"kriz":"");
   $("ores").toggleAttribute("aria-hidden",false);if(!p.galeri)$("ores").setAttribute("aria-hidden","true");else $("ores").removeAttribute("aria-hidden");
