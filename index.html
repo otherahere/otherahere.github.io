@@ -4637,10 +4637,15 @@ function odaBirak(){const o=masam;if(!o)return;o.bitti=true;o.yol?.kapat();clear
 /* Bilerek kalkma. Masayı yürüten kişi kalkarsa sıradaki devralır, masada kimse kalmazsa oda silinir. */
 async function odaKalk(){
   const o=masam;if(!o)return;const s=odaOku();delete s.kod;odaYaz(s);odaBirak();if(o.hata)return;
-  const kalan=o.kur?Object.keys(o.c).filter(u=>u!==o.id&&o.c[u].t>Date.now()+o.fark-KOPUK):[];
-  try{if(!o.kur)await dbIste(`o/${o.kod}/c/${o.id}`,"DELETE");
-    else if(!kalan.length){await dbIste("o/"+o.kod,"DELETE");const t=odaOku();odaYaz({...t,eski:(t.eski||[]).filter(([k])=>k!==o.kod)})}
-    else await dbIste("o/"+o.kod,"PATCH",{nabiz:0,[`c/${o.id}`]:null,y:odaYedek(o),...Object.fromEntries(kalan.map(u=>[`g/${u}/t`,0]))})}catch{}}
+  try{if(o.kur)await odaDevret(o);else await dbIste(`o/${o.kod}/c/${o.id}`,"DELETE")}catch{}}
+/* Masayı sıradaki kişiye bırakır. Yürüten yeni değiştiyse masadakilerin listesi henüz gelmemiştir, bu yüzden önce sorulur. */
+async function odaDevret(o){
+  if(!o.cVar)o.c=await dbIste(`o/${o.kod}/c`)||{};
+  const kalan=Object.keys(o.c).filter(u=>u!==o.id&&o.c[u].t>Date.now()+o.fark-KOPUK);
+  if(kalan.length){await dbIste("o/"+o.kod,"PATCH",{nabiz:0,[`c/${o.id}`]:null,...(o.kur?{y:odaYedek(o)}:{}),...Object.fromEntries(kalan.map(u=>[`g/${u}/t`,0]))});
+    /* Herkes aynı anda kalktıysa devralan olmaz. Biri devraldıysa bu soru reddedilir ve oda kalır. */
+    await new Promise(r=>setTimeout(r,2500));if(await dbIste(`o/${o.kod}/c`))return}
+  await dbIste("o/"+o.kod,"DELETE");const t=odaOku();odaYaz({...t,eski:(t.eski||[]).filter(([k])=>k!==o.kod)})}
 const odaKapandi=(neden="KAPALI")=>{const o=masam;if(!o)return;o.hata=neden;o.yol?.kapat();clearInterval(o.saat);const s=odaOku();delete s.kod;odaYaz(s);odaCiz()};
 
 /* ---------- Oyuncu: kendi yolunu dinler, işaret ve seçim yollar */
@@ -4655,7 +4660,7 @@ async function rolBak(){const o=masam;if(!o||o.bakiyor)return;o.bakiyor=true;
       if(o.kur)oyuncuOl();const r=await dbIste(`o/${o.kod}/c/${o.id}`,"PATCH",{t:SIMDI});if(typeof r?.t==="number")o.fark=r.t-Date.now()}}
   catch(e){if(dbYasak(e)&&!o.bitti)odaKapandi()}finally{o.bakiyor=false}}
 async function devral(){const o=masam;if(o.dev||Date.now()<(o.devT||0))return;o.dev=true;
-  try{await dbIste("o/"+o.kod,"PATCH",{kur:o.id,nabiz:SIMDI});const y=await dbIste(`o/${o.kod}/y`);if(!o.bitti)kurOl(y)}catch{o.devT=Date.now()+4000}finally{o.dev=false}}
+  try{await dbIste("o/"+o.kod,"PATCH",{kur:o.id,nabiz:SIMDI});if(o.bitti)return await odaDevret(o);const y=await dbIste(`o/${o.kod}/y`);if(o.bitti)return await odaDevret(o);kurOl(y)}catch{o.devT=Date.now()+4000}finally{o.dev=false}}
 /* Kendi seçimini ya da sözünü yollar */
 const cYaz=async g=>{const o=masam;for(let i=0;i<4;i++)try{o.nabizZ=Date.now();const t0=Date.now(),r=await dbIste(`o/${o.kod}/c/${o.id}`,"PATCH",{...g,t:SIMDI});if(typeof r?.t==="number")o.fark=r.t-(t0+Date.now())/2;return}catch(e){if(o.bitti)return;if(dbYasak(e))return rolBak();await new Promise(r=>setTimeout(r,700*(i+1)))}};
 function odaHamle(h){const o=masam,j=o?.j;if(!j||j.sec!==null||o.secN===j.n)return;o.secN=j.n;o.sec=h;if(o.kur){masaHamle(o.S,j.ben,h,true);isle()}else{cYaz({n:j.n,h});odaCiz()}}
@@ -4666,9 +4671,9 @@ const odaYeniden=()=>{const o=masam;if(!o?.m?.bas)return;if(o.kur){masaBosalt();
 /* ---------- Masayı yürüten cihaz */
 const odaYedek=o=>JSON.stringify({L:o.L,S:o.S,K:o.K,bit:o.bit,evT:o.evT,soh:o.soh,gor:o.gor,sahip:o.sahip,yav:o.yav,no:o.no});
 function kurOl(y){
-  const o=masam,s=typeof y==="string"?JSON.parse(y):{L:[o.id],S:null,K:{},bit:0,evT:0,soh:[],gor:{},sahip:o.id,yav:0,no:0};Object.assign(o,s,{kur:true,kuy:[],gitti:{},nabizZ:0,mS:null,jS:null});if(!o.L.includes(o.id))o.L.push(o.id);
+  const o=masam,s=typeof y==="string"?JSON.parse(y):{L:[o.id],S:null,K:{},bit:0,evT:0,soh:[],gor:{},sahip:o.id,yav:0,no:0};Object.assign(o,s,{kur:true,cVar:false,kuy:[],gitti:{},nabizZ:0,mS:null,jS:null});if(!o.L.includes(o.id))o.L.push(o.id);
   const t=odaOku();odaYaz({...t,eski:[...(t.eski||[]).filter(([k])=>k!==o.kod),[o.kod,Date.now()]].slice(-6)});
-  o.yol?.kapat();o.yol=dinle(`o/${o.kod}/c`,v=>{if(o.bitti||!o.kur)return;const ben=o.c[o.id];o.c=v||{};if(!o.c[o.id]&&ben)o.c[o.id]=ben;isle()},()=>rolBak());isle()}
+  o.yol?.kapat();o.yol=dinle(`o/${o.kod}/c`,v=>{if(o.bitti||!o.kur)return;const ben=o.c[o.id];o.c=v||{};o.cVar=true;if(!o.c[o.id]&&ben)o.c[o.id]=ben;isle()},()=>rolBak());isle()}
 function oyunKur(yav){
   const o=masam,L=o.L.slice(0,MAY.kisi);if(L.length<2)return;const T=torba(Math.random),B=T.kar(Object.keys(BORCLU));o.yav=yav?1:0;
   o.S=masaKur([...L.map(id=>({id})),...B.slice(0,MAY.kisi-L.length).map(k=>({id:"bot-"+k,bot:k}))],rint(2**31),o.no+1);o.soh=[];o.kuy=[];o.gor={};for(const u of L)o.gor[u]=simdiS();evreSure()}
