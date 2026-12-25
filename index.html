@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Othera</title>
-<meta name="description" content="Kişilik testini çöz, karakterini oluştur ve yedi karanlık senaryodan birine gir. Ücretsiz, 13 dilde, tek kişilik.">
+<meta name="description" content="Kişilik testini çöz, karakterini oluştur ve karanlık senaryolardan birine gir. Ücretsiz, 13 dilde, tek kişilik.">
 <meta name="theme-color" content="#090a10">
 <link rel="icon" href="simge.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="simge-180.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Othera">
-<meta property="og:description" content="Kişilik testini çöz, karakterini oluştur ve yedi karanlık senaryodan birine gir. Ücretsiz, 13 dilde, tek kişilik.">
+<meta property="og:description" content="Kişilik testini çöz, karakterini oluştur ve karanlık senaryolardan birine gir. Ücretsiz, 13 dilde, tek kişilik.">
 <meta property="og:image" content="https://otherahere.github.io/paylasim.png">
 <meta property="og:url" content="https://otherahere.github.io/">
 <link rel="alternate" hreflang="tr" href="https://otherahere.github.io/?dil=tr">
@@ -48,7 +48,11 @@ if(k!=="tr"){H.classList.add("bekle");
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#090a10;--panel:#12132a;--line:#2b2c4a;--ink:#efecf6;--dim:#aaa5c2;--mor:#7c6cf0;--altin:#e0a84d;--bas:Gloock,'Playfair Display','GFS Didot',Amiri,'Shippori Mincho','Gowun Batang','Noto Serif SC',Georgia,serif;--govde:'Instrument Sans',Commissioner,'IBM Plex Sans Arabic','Zen Kaku Gothic New','IBM Plex Sans KR','Noto Sans SC',system-ui,sans-serif}
+/* Çeviri yüklenirken boş ekran yerine logodaki altın göz görünür */
 html.bekle body{visibility:hidden}
+html.bekle::before{content:"";position:fixed;inset:0;margin:auto;width:22px;height:88px;background:#e0a84d;clip-path:path("M11 0C16 16 22 28 22 44S16 72 11 88C6 72 0 60 0 44S6 16 11 0Z");animation:goz 1.8s ease-in-out infinite}
+@keyframes goz{0%,100%{opacity:.35}50%{opacity:1}}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* sağdan sola yazılan diller: resimler ve harita yerinde kalır, harf arası açılmaz çünkü harfler birbirine bağlıdır */
 [dir=rtl] svg,[dir=rtl] .pil{direction:ltr}[dir=rtl] body *{letter-spacing:normal!important}[dir=rtl] #osure i::before{transform-origin:right}[dir=rtl] #oyar svg{transform:scaleX(-1)}
 /* Arapçada yan yana iki öge arasında harfler birbirine bağlanmasın */
@@ -148,7 +152,7 @@ body[data-view=test] #mzp{bottom:auto;top:54px}
 .foot{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:8px;color:var(--dim);font-variant-numeric:tabular-nums}
 </style>
 <section id="test" class="screen" hidden>
-  <h2 class="q" id="qtext" tabindex="-1" aria-live="polite"></h2>
+  <h2 aria-level="1" class="q" id="qtext" tabindex="-1" aria-live="polite"></h2>
   <div id="opts" role="group" aria-labelledby="qtext"></div>
   <div class="foot"><button class="quiet" id="back">Geri</button><span id="count" role="progressbar" aria-label="İlerleme" aria-valuemin="1" aria-valuemax="15"></span></div>
 </section>
@@ -179,7 +183,7 @@ body[data-view=test] #mzp{bottom:auto;top:54px}
   <div class="screen">
     <div id="who" tabindex="-1">
       <p id="code"></p>
-      <h2 id="title"></h2>
+      <h2 aria-level="1" id="title"></h2>
       <p id="tag"></p>
       <p id="text"></p>
     </div>
@@ -246,6 +250,7 @@ label{display:block;color:var(--dim);font-size:15px}
 @media(max-width:560px){#top{grid-template-columns:minmax(0,1fr)}#hero{max-width:250px}}
 </style>
 <section id="profil" hidden>
+  <h1 class="gizli">Profilim</h1>
   <div id="top">
     <div id="hero" role="img"></div>
     <div>
@@ -283,12 +288,12 @@ label{display:block;color:var(--dim);font-size:15px}
 @media(max-width:560px){#kare{max-width:none}.hdug .cta,.hdug .iki{width:100%}}
 </style>
 <section id="hesap" class="screen" hidden>
-  <h2 id="hbas" tabindex="-1"></h2>
+  <h2 aria-level="1" id="hbas" tabindex="-1"></h2>
   <div id="huye"></div>
   <div id="htasi"></div>
 </section>
 <section id="al" class="screen" hidden>
-  <h2 id="albas" tabindex="-1"></h2>
+  <h2 aria-level="1" id="albas" tabindex="-1"></h2>
   <div id="alic"></div>
 </section>
 <style>
@@ -328,7 +333,7 @@ legend{font-weight:600;padding:0;margin-bottom:10px}
 }
 </style>
 <section id="karakter" hidden>
-  <h2 id="ctitle" tabindex="-1"></h2>
+  <h2 aria-level="1" id="ctitle" tabindex="-1"></h2>
   <div id="maker">
     <div id="side">
       <div id="stage"></div>
@@ -581,7 +586,7 @@ body[data-view=rol] #mzp,body[data-view=oyun] #mzp{bottom:auto;top:54px}
 <section id="senaryo" hidden>
   <div id="shero" aria-hidden="true"></div>
   <div id="sic">
-    <h2 id="sad" tabindex="-1"></h2>
+    <h2 aria-level="1" id="sad" tabindex="-1"></h2>
     <p id="stx"></p>
     <div id="skisa"></div>
     <div id="sser" role="group" aria-label="Senaryolar"></div>
@@ -600,7 +605,7 @@ body[data-view=rol] #mzp,body[data-view=oyun] #mzp{bottom:auto;top:54px}
   <div id="rarka" aria-hidden="true"></div>
   <div id="ric">
     <p id="radi"></p>
-    <h2 class="q" id="rsoru" tabindex="-1" aria-live="polite"></h2>
+    <h2 aria-level="1" class="q" id="rsoru" tabindex="-1" aria-live="polite"></h2>
     <div class="osec" id="rsec" role="group" aria-labelledby="rsoru"></div>
     <div class="foot"><button class="quiet" id="rgeri">Geri</button><span id="rsay" role="progressbar" aria-label="İlerleme" aria-valuemin="1" aria-valuemax="10"></span></div>
   </div>
@@ -612,7 +617,7 @@ body[data-view=rol] #mzp,body[data-view=oyun] #mzp{bottom:auto;top:54px}
   <ol id="oasama" aria-label="Günün aşamaları" hidden></ol>
   <div id="okadro"></div>
   <div id="oic">
-    <h2 id="obas" tabindex="-1"></h2>
+    <h2 aria-level="1" id="obas" tabindex="-1"></h2>
     <div id="ometin" aria-live="polite"></div>
     <div id="osimdi" hidden></div>
     <div id="osure" role="timer" hidden><i></i><span></span></div>
@@ -4309,6 +4314,10 @@ const mine=()=>Object.values(chars).filter(c=>!c.del).sort((a,b)=>a.created-b.cr
 const activeChar=()=>mine().find(c=>c.id===acc.active)||mine()[0]||null;
 const VIEWS=["giris","test","sonuc","profil","karakter","senaryo","rol","oyun","hesap","al"];
 let view="giris",undo=null,testDonus=null; /* testDonus: kişilik testi bir senaryonun sayfasından başlatıldıysa o senaryo */
+/* Sekmede açık olan ekranın adı yazar. Sitenin tanıtım yazısı da ziyaretçinin diline çevrilir */
+const ILKBASLIK=document.title,TANITIM=ç("Kişilik testini çöz, karakterini oluştur ve karanlık senaryolardan birine gir. Ücretsiz, 13 dilde, tek kişilik.");
+if(!TRK)document.querySelector('meta[name="description"]')?.setAttribute("content",TANITIM);
+function sekmeAdi(){const s=SCENES.find(x=>x.id===acc.pick)?.name,a={test:ç("Kişilik testini çöz"),sonuc:acc.res&&TYPES[score(acc.res).code].title,profil:ç("Profilim"),karakter:$("ctitle").textContent,hesap:$("hbas").textContent,senaryo:s,rol:s,oyun:s}[view];document.title=a?a+" · Othera":ILKBASLIK}
 const go=v=>{if(v==="oyunlar")return seciciAc();if(location.hash==="#"+v)route();else location.hash=v};
 function route(first){
   let v=location.hash.slice(1);if(v.startsWith("t="))v="al";else if(v==="al")v="giris";const sor=v==="oyunlar"||(["senaryo","rol","oyun"].includes(v)&&!acc.pick);if(sor||!VIEWS.includes(v))v="giris";
@@ -4348,6 +4357,7 @@ function show(ms){
   else if(view==="hesap")hesapEkrani();
   else if(view==="al")alEkrani();
   else creator();
+  sekmeAdi();
 }
 $("opts").innerHTML=SCALE.map((l,i)=>`<button data-v="${i+1}" style="--o:${[.12,.32,.52,.76,1][i]}"><i></i>${l}</button>`).join("");
 function answer(v){
@@ -4469,10 +4479,14 @@ $("make").onclick=()=>{if(mine().length)return go("profil");edit={id:Date.now().
 $("home").onclick=()=>go("giris");$("me").onclick=()=>go("profil");
 const back=()=>{if(busy||view!=="test")return;if(!quiz.at)return go("giris");quiz.at--;keep();show(500)};
 $("back").onclick=back;
+/* Telefonda paylaşma penceresi açılır, bilgisayarda sonuç ve sitenin adresi kopyalanır */
+const PAYLAS=!!navigator.share&&matchMedia("(pointer:coarse)").matches,payAd=()=>PAYLAS?ç("Sonucu paylaş"):ç("Sonucu kopyala");$("copy").textContent=payAd();
 $("copy").onclick=async()=>{
   const r=score(acc.res),s=SCENES.find(x=>x.id===acc.pick),txt=ç`Othera testindeki sonucum: ${r.code.replace("I",TRK?"İ":"I")}, ${TYPES[r.code].title}${s?ç`. Seçtiğim senaryo: ${s.name}`:""}`;
-  try{await navigator.clipboard.writeText(txt);$("copy").textContent=ç("Sonuç kopyalandı")}catch{$("copy").textContent=txt}
-  setTimeout(()=>$("copy").textContent=ç("Sonucu kopyala"),3500);
+  const url=SITE+(TRK||!OTHERADIL?.liste[DIL]?"":DIL);
+  if(PAYLAS){try{await navigator.share({text:txt,url});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(txt+"\n"+url);$("copy").textContent=ç("Sonuç kopyalandı")}catch{$("copy").textContent=txt+" "+url}
+  setTimeout(()=>$("copy").textContent=payAd(),3500);
 };
 addEventListener("keydown",ev=>{
   if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.repeat||view!=="test"||ev.target.closest?.("#muz"))return;
